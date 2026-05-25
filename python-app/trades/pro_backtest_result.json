@@ -1,0 +1,4 @@
+{
+  "status": "error",
+  "error": "Failed to fetch historical data. Set TWELVEDATA_API_KEY or ALPHAVANTAGE_API_KEY."
+}

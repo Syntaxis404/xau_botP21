@@ -93,8 +93,8 @@
   "global_trade_counter": 1,
   "active_strategy": "breakout_momentum",
   "last_selection_reason": "High volatility in ranging market \u2014 ideal for momentum breakouts.",
-  "last_selected_at": "2026-05-25 19:41:52 UTC",
-  "last_updated": "2026-05-25 19:41:52 UTC",
+  "last_selected_at": "2026-05-25 21:30:57 UTC",
+  "last_updated": "2026-05-25 21:30:57 UTC",
   "regime": "Ranging",
   "volatility": "High",
   "regime_label": "Ranging \u00b7 High volatility"
