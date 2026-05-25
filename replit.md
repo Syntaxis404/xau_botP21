@@ -1,36 +1,46 @@
-# [Project name]
+# XAU Bot P20 — XAUUSD Trading Bot
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A fully automated XAUUSD (Gold) signal analysis and trading bot with a live React dashboard.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `artifacts/api-server: API Server` — TypeScript API server (port 8080), bridges Python state files to the dashboard
+- `artifacts/dashboard: web` — React dashboard (port 23183), shows live bot status at `/`
+- `XAU Bot (Python)` — Python trading bot (start manually from the workflow panel)
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- **Python bot**: pandas, numpy, requests, pytz, watchdog — located in `python-app/`
+- **API server**: Express 5, TypeScript — located in `artifacts/api-server/`
+- **Dashboard**: React + Vite + TailwindCSS + Recharts — located in `artifacts/dashboard/`
+- **State/comms**: Python writes JSON files to `trades/` and `python-app/trades/`; TypeScript reads them
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `python-app/` — Python trading bot source (main.py, strategies/, indicators, MT5 connector, etc.)
+- `artifacts/api-server/src/routes/` — Express API routes that read from Python's JSON state files
+- `artifacts/dashboard/src/` — React dashboard components and pages
+- `trades/` — Runtime state JSON files shared between Python and the API server
+- `python-app/trades/` — Additional Python-side state JSON files
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth for API contracts)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Python bot writes state to JSON files; Node.js API reads those files — no shared database
+- The API server acts as a bridge/adapter layer between the Python bot and the React dashboard
+- Dashboard polls the API server on short intervals to show live bot status
+- MT5 (MetaTrader 5) integration is optional — bot runs in paper trading mode if MT5 is unavailable
+- Telegram alerts are optional — configured via environment variables
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Live dashboard showing XAUUSD bot status, signals, trades, risk, and analytics
+- Bot runs on 5-minute candle closes, analyzing EMA50/200, RSI, ATR indicators
+- Multiple strategies: trend-following, mean-reversion, breakout-momentum
+- AI calibration, adaptive weights, entry quality scoring, execution intelligence
+- Paper trading mode for safe testing without live money
 
 ## User preferences
 
@@ -38,7 +48,11 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- The Python bot must be running for the API routes to return live data (otherwise returns empty/defaults)
+- Python dependencies: pandas, numpy, requests, pytz, python-dotenv (install via pip)
+- MT5 connector only works on Windows with MetaTrader 5 installed — on Replit it runs in simulation mode
+- Always run `pnpm --filter @workspace/api-spec run codegen` after changing openapi.yaml
+- Start `XAU Bot (Python)` workflow manually — it does not auto-start
 
 ## Pointers
 

@@ -47,3 +47,7 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Variables de entorno — NUNCA subir claves reales
+.env
+# (usa .env.example como plantilla segura para compartir)
