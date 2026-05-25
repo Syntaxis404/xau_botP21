@@ -22,6 +22,7 @@ import type {
   ForwardTestingData, CalibrationData, TradeQualityData, OvertradingData,
   AdaptiveOptimizationData, ExecutionAnalyticsData, ControlResult,
   CycleDecision, SmartTradeManagementData, ExecutionIntelligenceData,
+  ProBacktestResult,
 } from '@/types/bot';
 
 // ── State shape ───────────────────────────────────────────────────────────────
@@ -56,6 +57,7 @@ export interface BotState {
   cycleDecision:        CycleDecision | null;
   smartTradeManagement:  SmartTradeManagementData | null;
   execIntelligence:      ExecutionIntelligenceData | null;
+  proBacktest:           ProBacktestResult | null;
 
   // ── Meta ──────────────────────────────────────────────────────────────────
   isOffline:       boolean;
@@ -74,6 +76,7 @@ export interface BotState {
   updateRiskConfig:   (cfg: Partial<RiskConfig>) => Promise<{ success: boolean; error?: string }>;
   clearSafeMode:      () => Promise<{ success: boolean; error?: string }>;
   runBacktest:        (params: Record<string, unknown>) => Promise<void>;
+  runProBacktest:     (params: { interval?: string; period?: string }) => Promise<void>;
   runCalibration:     () => Promise<void>;
   runOptimization:    () => Promise<void>;
   refreshForwardTesting: () => Promise<void>;
@@ -97,6 +100,7 @@ export const useBotStore = create<BotState>()(
       forwardTesting: null, calibration: null, tradeQuality: null,
       overtrading: null, optimization: null, execAnalytics: null,
       cycleDecision: null, smartTradeManagement: null, execIntelligence: null,
+      proBacktest: null,
       isOffline: false, lastRefreshed: null, disabledModules: [],
 
       // ── Safe-mode ─────────────────────────────────────────────────────────
@@ -234,6 +238,26 @@ export const useBotStore = create<BotState>()(
           setTimeout(() => void _fetch('analytics/backtest', d => set({ backtest: d as BacktestStatus })), 90000);
         } catch (err) {
           set({ backtest: { status: 'error', error: String(err) } });
+        }
+      },
+
+      runProBacktest: async (params) => {
+        set({ proBacktest: { status: 'running', data_candles: 0, data_from: '', data_to: '', best_strategy: '', best_session: '', strategies: [], rankings: [], filter_analysis: [] } });
+        try {
+          await fetch('/api/backtest-pro/run', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(params),
+          });
+          const poll = () => void _fetch('backtest-pro/result', d => set({ proBacktest: d as ProBacktestResult }));
+          setTimeout(poll, 5_000);
+          setTimeout(poll, 15_000);
+          setTimeout(poll, 30_000);
+          setTimeout(poll, 60_000);
+          setTimeout(poll, 120_000);
+          setTimeout(poll, 180_000);
+          setTimeout(poll, 240_000);
+        } catch (err) {
+          set({ proBacktest: { status: 'error', error: String(err), data_candles: 0, data_from: '', data_to: '', best_strategy: '', best_session: '', strategies: [], rankings: [], filter_analysis: [] } });
         }
       },
 

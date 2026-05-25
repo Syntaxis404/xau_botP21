@@ -51,6 +51,7 @@ const AdaptiveOptimizationPanel  = lazy(() => import("./AdaptiveOptimizationPane
 const ExecutionAnalyticsPanel    = lazy(() => import("./ExecutionAnalyticsPanel"));
 const SmartTradeManagementPanel     = lazy(() => import("./SmartTradeManagementPanel"));
 const ExecutionIntelligencePanel    = lazy(() => import("./ExecutionIntelligencePanel"));
+const ProBacktestPanel              = lazy(() => import("./ProBacktestPanel"));
 
 // ── Memoised panel wrappers ────────────────────────────────────────────────────
 
@@ -629,16 +630,9 @@ export default function Dashboard({ activeSection }: DashboardProps) {
 
   const sectionBacktesting = (
     <div className="space-y-4">
-      <p className="text-xs text-muted-foreground px-1">
-        Run and review backtests against historical XAUUSD data via the Analytics panel below.
-      </p>
-      <ErrorBoundary label="AnalyticsDashboard-backtest">
+      <ErrorBoundary label="ProBacktestPanel">
         <Suspense fallback={<PanelSkeleton />}>
-          <AnalyticsDashboard
-            analytics={analytics}
-            backtest={backtest}
-            onRunBacktest={runBacktest}
-          />
+          <ProBacktestPanel />
         </Suspense>
       </ErrorBoundary>
     </div>

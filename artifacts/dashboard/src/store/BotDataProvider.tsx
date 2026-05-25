@@ -25,7 +25,7 @@ import type {
   StabilityData, AnalyticsData, BacktestStatus, AdaptiveState, AiState,
   ForwardTestingData, CalibrationData, TradeQualityData, OvertradingData,
   AdaptiveOptimizationData, ExecutionAnalyticsData, CycleDecision,
-  SmartTradeManagementData, ExecutionIntelligenceData,
+  SmartTradeManagementData, ExecutionIntelligenceData, ProBacktestResult,
 } from '@/types/bot';
 import { useBotStore } from '@/store/botStore';
 
@@ -73,6 +73,7 @@ export function BotDataProvider({ children }: { children: ReactNode }) {
     const cycleDecision  = () => botFetch('cycle-log/last-decision', d => set({ cycleDecision: d as CycleDecision }));
     const smartTM        = () => botFetch('trade-management',          d => set({ smartTradeManagement: d as SmartTradeManagementData }));
     const execIntel      = () => botFetch('execution-intelligence',    d => set({ execIntelligence: d as ExecutionIntelligenceData }));
+    const proBacktest    = () => botFetch('backtest-pro/result',       d => set({ proBacktest: d as ProBacktestResult }));
 
     // ── Initial load (stagger to not hammer the server at once) ──────────────
     void runtime(); void control(); void trades();
@@ -85,6 +86,7 @@ export function BotDataProvider({ children }: { children: ReactNode }) {
     T(() => { void mt5(); void activity(); }, 1200);
     T(() => { void analytics(); void fwd(); }, 2000);
     T(() => { void calib(); void tquality(); void overtrader(); void optim(); void execA(); }, 3000);
+    T(() => { void proBacktest(); }, 4000);
 
     // ── Intervals ─────────────────────────────────────────────────────────────
     const intervals: ReturnType<typeof setInterval>[] = [
@@ -96,9 +98,10 @@ export function BotDataProvider({ children }: { children: ReactNode }) {
       setInterval(() => {
         void analytics(); void calib(); void tquality();
         void overtrader(); void optim(); void execA();
-        // Only re-fetch backtest if a run is in-progress or recently completed
         const bt = S().backtest;
         if (bt && (bt.status === 'running' || bt.status === 'complete')) void backtest();
+        const pbt = S().proBacktest;
+        if (pbt && (pbt.status === 'running' || pbt.status === 'complete')) void proBacktest();
       }, 90_000),
     ];
 

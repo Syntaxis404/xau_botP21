@@ -19,6 +19,7 @@ import entryQualityRouter   from "./entry-quality";
 import tradeManagementRouter      from "./trade-management";
 import executionIntelligenceRouter from "./execution-intelligence";
 import signalsRouter               from "./signals";
+import backtestProRouter           from "./backtest-pro";
 
 const router: IRouter = Router();
 
@@ -42,5 +43,6 @@ router.use(entryQualityRouter);
 router.use(tradeManagementRouter);
 router.use(executionIntelligenceRouter);
 router.use(signalsRouter);
+router.use(backtestProRouter);
 
 export default router;

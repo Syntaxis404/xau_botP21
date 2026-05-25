@@ -1094,6 +1094,104 @@ export interface ExecutionIntelligenceData {
   _stale?:           boolean;
 }
 
+// ── Pro Backtesting ───────────────────────────────────────────────────────────
+
+export interface ProBacktestSessionMetric {
+  trades:   number;
+  wins:     number;
+  losses:   number;
+  pnl:      number;
+  win_rate: number;
+}
+
+export interface ProBacktestDirectionMetric {
+  trades:   number;
+  wins:     number;
+  losses:   number;
+  pnl:      number;
+  win_rate: number;
+}
+
+export interface ProBacktestEquityPoint {
+  t:      string;
+  equity: number;
+}
+
+export interface ProBacktestStrategyResult {
+  key:              string;
+  label:            string;
+  description:      string;
+  total_trades:     number;
+  wins:             number;
+  losses:           number;
+  win_rate:         number;
+  net_pnl:          number;
+  gross_profit:     number;
+  gross_loss:       number;
+  profit_factor:    number;
+  expectancy:       number;
+  avg_win:          number;
+  avg_loss:         number;
+  avg_rr:           number;
+  max_drawdown_usd: number;
+  max_drawdown_pct: number;
+  sharpe_ratio:     number;
+  best_session:     string;
+  by_session:       Record<string, ProBacktestSessionMetric>;
+  by_direction:     Record<string, ProBacktestDirectionMetric>;
+  equity_curve:     ProBacktestEquityPoint[];
+  params:           Record<string, unknown>;
+}
+
+export interface ProBacktestRanking {
+  rank:             number;
+  key:              string;
+  label:            string;
+  profit_factor:    number;
+  win_rate:         number;
+  net_pnl:          number;
+  total_trades:     number;
+  max_drawdown_usd: number;
+  avg_rr:           number;
+  sharpe_ratio:     number;
+}
+
+export interface ProBacktestFilterResult {
+  filter_name:          string;
+  key:                  string;
+  description:          string;
+  total_trades:         number;
+  win_rate:             number;
+  net_pnl:              number;
+  profit_factor:        number;
+  max_drawdown_usd:     number;
+  sharpe_ratio:         number;
+  delta_win_rate:       number;
+  delta_pnl:            number;
+  delta_profit_factor:  number;
+}
+
+export interface ProBacktestResult {
+  status:           'idle' | 'running' | 'complete' | 'error';
+  started_at?:      string;
+  completed_at?:    string;
+  error?:           string;
+  message?:         string;
+  params?: {
+    interval: string;
+    period:   string;
+    [key: string]: unknown;
+  };
+  data_candles:     number;
+  data_from:        string;
+  data_to:          string;
+  best_strategy:    string;
+  best_session:     string;
+  strategies:       ProBacktestStrategyResult[];
+  rankings:         ProBacktestRanking[];
+  filter_analysis:  ProBacktestFilterResult[];
+}
+
 export interface SmartTradeManagementData {
   last_run:              string | null;
   active_trades:         Record<string, ManagedTradeState>;
